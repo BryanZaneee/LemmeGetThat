@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lemme Get That - Professional Audio Analysis Suite</title>
+    
+    <!-- External Libraries -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://unpkg.com/meyda@5.6.2/dist/web/meyda.min.js"></script>
+    
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="bg-gradient"></div>
+    
+    <div class="container">
+        <div class="header">
+            <h1>Lemme Get That!</h1>
+            <p class="subtitle">Provide your audio or video file and receive Professional Audio Analysis with 3D Visualization</p>
+        </div>
+
+        <div class="upload-area" id="uploadArea">
+            <div style="font-size: 4rem; margin-bottom: 20px;">🎵</div>
+            <h2>Drop your audio/video file here</h2>
+            <p>or click to browse</p>
+            <p style="margin-top: 10px; opacity: 0.6; font-size: 14px;">
+                Supports: MP3, WAV, MP4, M4A, OGG, FLAC, WEBM, AAC
+            </p>
+            <input type="file" id="fileInput" accept="audio/*,video/*">
+        </div>
+
+        <div class="error-message" id="errorMessage"></div>
+
+        <div class="loading-overlay" id="loadingOverlay">
+            <div class="loading-content">
+                <div class="spinner"></div>
+                <p>Analyzing audio with advanced algorithms...</p>
+                <p style="margin-top: 10px; opacity: 0.7; font-size: 14px;" id="loadingStatus">Initializing...</p>
+            </div>
+        </div>
+
+        <div class="audio-player-container" id="audioPlayerContainer">
+            <h3 style="margin-bottom: 15px; color: #667eea;">Audio Preview</h3>
+            <audio id="audioElement" controls class="custom-audio-player"></audio>
+        </div>
+
+        <!-- Real-time Frequency Analyzer -->
+        <div class="realtime-analyzer" id="realtimeAnalyzer">
+            <h3>Real-time Frequency Analyzer</h3>
+            <canvas id="realtimeCanvas"></canvas>
+            <div style="margin-top: 10px; display: flex; gap: 10px; justify-content: center;">
+                <button class="control-btn" id="playRealtimeBtn">▶ Play</button>
+                <button class="control-btn" id="pauseRealtimeBtn">⏸ Pause</button>
+                <button class="control-btn" id="toggleVisualizationBtn">Change Style</button>
+            </div>
+        </div>
+
+        <!-- 3D Spectrogram -->
+        <div class="spectrogram-3d" id="spectrogram3d">
+            <h3>3D Spectrogram Visualization</h3>
+            <div class="spectrogram-controls">
+                <button class="control-btn" id="rotateBtn">Auto Rotate</button>
+                <button class="control-btn" id="resetViewBtn">Reset View</button>
+                <button class="control-btn" id="colorSchemeBtn">Change Colors</button>
+            </div>
+            <div id="threejsContainer"></div>
+        </div>
+
+        <!-- Main Stats Grid -->
+        <div class="stats-grid" id="statsGrid">
+            <!-- Core Audio Features -->
+            <div class="stat-card">
+                <div class="stat-label">BPM (Tempo)</div>
+                <div class="stat-value" id="bpmValue">--</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Musical Key</div>
+                <div class="stat-value" id="keyValue">--</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">RMS Level</div>
+                <div class="stat-value" id="rmsValue">--<span class="stat-unit">dB</span></div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Zero Crossing Rate</div>
+                <div class="stat-value" id="zcrValue">--</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Spectral Centroid</div>
+                <div class="stat-value" id="centroidValue">--<span class="stat-unit">Hz</span></div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Spectral Rolloff</div>
+                <div class="stat-value" id="rolloffValue">--<span class="stat-unit">Hz</span></div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Spectral Flux</div>
+                <div class="stat-value" id="fluxValue">--</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Energy</div>
+                <div class="stat-value" id="energyValue">--</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Loudness</div>
+                <div class="stat-value" id="loudnessValue">--<span class="stat-unit">LUFS</span></div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Perceptual Spread</div>
+                <div class="stat-value" id="spreadValue">--</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Perceptual Sharpness</div>
+                <div class="stat-value" id="sharpnessValue">--</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Spectral Kurtosis</div>
+                <div class="stat-value" id="kurtosisValue">--</div>
+            </div>
+        </div>
+
+        <!-- Feature Tabs -->
+        <div class="features-tabs" id="featuresTabs">
+            <button class="tab-btn active" data-tab="technical">Technical Details</button>
+            <button class="tab-btn" data-tab="spectral">Spectral Features</button>
+            <button class="tab-btn" data-tab="mfcc">MFCC Analysis</button>
+            <button class="tab-btn" data-tab="chroma">Chroma & Harmony</button>
+        </div>
+
+        <!-- Tab Contents -->
+        <div class="tab-content active" id="technicalTab">
+            <h3 style="margin-bottom: 20px; color: #667eea;">Technical Audio Properties</h3>
+            <div class="stats-grid" style="display: grid;">
+                <div class="stat-card">
+                    <div class="stat-label">Duration</div>
+                    <div class="stat-value" id="durationValue">--</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Sample Rate</div>
+                    <div class="stat-value" id="sampleRateValue">--</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Bit Depth</div>
+                    <div class="stat-value" id="bitDepthValue">--</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Channels</div>
+                    <div class="stat-value" id="channelsValue">--</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">File Size</div>
+                    <div class="stat-value" id="fileSizeValue">--</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Codec</div>
+                    <div class="stat-value" id="codecValue">--</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="tab-content" id="spectralTab">
+            <h3 style="margin-bottom: 20px; color: #667eea;">Spectral Analysis</h3>
+            <div class="stats-grid" style="display: grid;">
+                <div class="stat-card">
+                    <div class="stat-label">Spectral Flatness</div>
+                    <div class="stat-value" id="flatnessValue">--</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Spectral Slope</div>
+                    <div class="stat-value" id="slopeValue">--</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Spectral Skewness</div>
+                    <div class="stat-value" id="skewnessValue">--</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Spectral Spread</div>
+                    <div class="stat-value" id="spectralSpreadValue">--</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Crest Factor</div>
+                    <div class="stat-value" id="crestValue">--</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Peak Frequency</div>
+                    <div class="stat-value" id="peakFreqValue">--<span class="stat-unit">Hz</span></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="tab-content" id="mfccTab">
+            <h3 style="margin-bottom: 20px; color: #667eea;">MFCC (Mel-frequency Cepstral Coefficients)</h3>
+            <div id="mfccContainer" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(100px, 1fr)); gap: 10px;">
+                <!-- MFCC values will be inserted here dynamically -->
+            </div>
+        </div>
+
+        <div class="tab-content" id="chromaTab">
+            <h3 style="margin-bottom: 20px; color: #667eea;">Chroma Vector & Harmonic Analysis</h3>
+            <canvas id="chromaCanvas" style="width: 100%; height: 200px; border-radius: 10px; background: rgba(0,0,0,0.5);"></canvas>
+            <div class="stats-grid" style="display: grid; margin-top: 20px;">
+                <div class="stat-card">
+                    <div class="stat-label">Dominant Pitch Class</div>
+                    <div class="stat-value" id="dominantPitchValue">--</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Tonality</div>
+                    <div class="stat-value" id="tonalityValue">--</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Mode</div>
+                    <div class="stat-value" id="modeValue">--</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Waveform Display -->
+        <div class="waveform-container" id="waveformContainer">
+            <h3 style="margin-bottom: 15px; color: #667eea;">Waveform Overview</h3>
+            <canvas id="waveformCanvas"></canvas>
+        </div>
+
+        <!-- Export Section -->
+        <div class="export-section" id="exportSection">
+            <button class="export-btn" id="exportBtn">📊 Export Complete Analysis Report</button>
+        </div>
+    </div>
+
+    <script src="dist/main.js"></script>
+</body>
+</html>
